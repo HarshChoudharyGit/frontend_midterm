@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpiderRoute - AI Travel Planner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Stars Background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 1s ease-in;
+        }
+
+        .stars.show {
+            opacity: 1;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 3px rgba(255, 255, 255, 0.8);
+        }
+
+        .star.twinkle-1 {
+            animation: twinkle 2s infinite;
+        }
+
+        .star.twinkle-2 {
+            animation: twinkle 3s infinite 0.5s;
+        }
+
+        .star.twinkle-3 {
+            animation: twinkle 4s infinite 1s;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        /* Hero Carousel Section */
+        .hero-carousel {
+            position: relative;
+            height: 500px;
+            overflow: hidden;
+            margin-bottom: 60px;
+            z-index: 10;
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.6s ease;
+            height: 100%;
+        }
+
+        .carousel-slide {
+            min-width: 100%;
+            height: 100%;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .slide1 { background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://pinkflamingoaustralia.com/brisbane/carbon/wp-content/uploads/2023/04/1.-Hero-Shot-scaled.jpg') center/cover; }
+        .slide2 { background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.pexels.com/photos/40547/fair-fairground-ferris-wheel-carousel-40547.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1') center/cover; }
+        .slide3 { background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://www.smallworldvacations.com/wp-content/uploads/2022/04/Disneyland-forever.jpg') center/cover; }
+
+        .slide-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 2;
+        }
+
+        .slide-content h2 {
+            font-size: 4em;
+            color: #FFD700;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.8);
+            margin-bottom: 20px;
+        }
+
+        .slide-content p {
+            font-size: 1.5em;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .carousel-nav {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 3;
+        }
+
+        .carousel-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .carousel-dot.active {
+            background: #FFD700;
+            transform: scale(1.3);
+        }
+
+        .carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 215, 0, 0.8);
+            color: #000;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5em;
+            cursor: pointer;
+            z-index: 3;
+            transition: all 0.3s;
+        }
+
+        .carousel-arrow:hover {
+            background: #FFD700;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .arrow-left { left: 30px; }
+        .arrow-right { right: 30px; }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 30px 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            background: linear-gradient(45deg, #FF1493, #FFD700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: #FFD700;
+            font-size: 1.3em;
+        }
+
+        /* Input Card with Ferris Wheel */
+        .input-section {
+            position: relative;
+            margin-bottom: 50px;
+        }
+
+        /* Ferris Wheel - Centered behind input card */
+        .ferris-wheel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            z-index: 0;
+            opacity: 0.25;
+            animation: rotate 25s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            background: #FFD700;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+            z-index: 3;
+        }
+
+        .wheel-outer {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 380px;
+            height: 380px;
+            border: 6px solid rgba(255, 20, 147, 0.6);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 30px rgba(255, 20, 147, 0.3);
+        }
+
+        .spoke {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 190px;
+            height: 3px;
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.8), rgba(255, 107, 157, 0.8));
+            transform-origin: left center;
+        }
+
+        .spoke:nth-child(1) { transform: translate(0, -50%) rotate(0deg); }
+        .spoke:nth-child(2) { transform: translate(0, -50%) rotate(45deg); }
+        .spoke:nth-child(3) { transform: translate(0, -50%) rotate(90deg); }
+        .spoke:nth-child(4) { transform: translate(0, -50%) rotate(135deg); }
+        .spoke:nth-child(5) { transform: translate(0, -50%) rotate(180deg); }
+        .spoke:nth-child(6) { transform: translate(0, -50%) rotate(225deg); }
+        .spoke:nth-child(7) { transform: translate(0, -50%) rotate(270deg); }
+        .spoke:nth-child(8) { transform: translate(0, -50%) rotate(315deg); }
+
+
+
+        .input-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 3px solid #FFD700;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #FFD700;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 1em;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        input::placeholder { color: rgba(255, 255, 255, 0.6); }
+        input:focus { 
+            outline: none; 
+            border-color: #FF1493;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #FF1493, #FFD700);
+            border: none;
+            border-radius: 15px;
+            color: #fff;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(255, 20, 147, 0.4);
+        }
+
+        button:hover { 
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(255, 20, 147, 0.6);
+        }
+
+        /* Results */
+        .results {
+            display: none;
+            animation: fadeIn 0.6s;
+        }
+
+        .results.show { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s;
+        }
+
+        /* Make the budget card more spacious */
+        .card#budgetCard, .card .budget-card {
+            width: 600px !important;
+            min-height: 180px;
+            padding: 40px 32px 40px 32px;
+            display: block;
+        }
+        #budgetCard table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        #budgetCard th, #budgetCard td {
+            padding: 10px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        #budgetCard th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+        
+
+        .card:hover { 
+            transform: translateY(-8px);
+            border-color: #FFD700;
+            box-shadow: 0 15px 40px rgba(255, 215, 0, 0.3);
+        }
+
+        .card h3 {
+            color: #FFD700;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+
+        .card .info-row, .card .event-item, #itineraryCard {
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-row:last-child { border-bottom: none; }
+
+        .event-item {
+            background: rgba(255, 20, 147, 0.2);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid #FF1493;
+        }
+
+        .event-name { 
+            font-weight: bold; 
+            margin-bottom: 5px; 
+            color: #FFD700;
+        }
+
+        .event-details { 
+            color: rgba(255, 255, 255, 0.8); 
+            font-size: 0.9em; 
+        }
+
+        .itinerary {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            border-radius: 20px;
+            padding: 35px;
+        }
+
+        .itinerary h2 {
+            color: #FFD700;
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+
+        .day {
+            background: rgba(255, 215, 0, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid #FFD700;
+            transition: all 0.3s;
+        }
+
+        .day:hover {
+            background: rgba(255, 215, 0, 0.2);
+            transform: translateX(10px);
+        }
+
+        .day-title {
+            color: #FF1493;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            .input-row, .grid { grid-template-columns: 1fr; }
+            h1 { font-size: 2.5em; }
+            .hero-carousel { height: 350px; }
+            .slide-content h2 { font-size: 2.5em; }
+            .ferris-wheel { width: 250px; height: 250px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Stars Background -->
+    <div class="stars" id="starsContainer"></div>
+
+    <!-- Hero Carousel -->
+    <div class="hero-carousel">
+        <button class="carousel-arrow arrow-left" onclick="moveSlide(-1)">‹</button>
+        <button class="carousel-arrow arrow-right" onclick="moveSlide(1)">›</button>
+        
+        <div class="carousel-track" id="carouselTrack">
+            <div class="carousel-slide slide1">
+                <div class="slide-content">
+                    <h2>Welcome to the Grand Tour</h2>
+                    <p>Where every journey becomes a spectacular adventure</p>
+                </div>
+            </div>
+            <div class="carousel-slide slide2">
+                <div class="slide-content">
+                    <h2>AI-Powered Planning</h2>
+                    <p>Smart routes, weather forecasts, and amazing events</p>
+                </div>
+            </div>
+            <div class="carousel-slide slide3">
+                <div class="slide-content">
+                    <h2>Your Perfect Journey Awaits</h2>
+                    <p>Let the Ringmaster guide your adventure</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="carousel-nav">
+            <span class="carousel-dot active" onclick="goToSlide(0)"></span>
+            <span class="carousel-dot" onclick="goToSlide(1)"></span>
+            <span class="carousel-dot" onclick="goToSlide(2)"></span>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>SpiderRoute</h1>
+            <p class="subtitle">The Ringmaster's AI Travel Planner</p>
+        </header>
+
+        <div class="input-section">
+            <!-- Ferris Wheel - Centered behind input card -->
+            <div class="ferris-wheel">
+                <div class="wheel-outer"></div>
+                <div class="spoke"></div>
+                <div class="spoke"></div>
+                <div class="spoke"></div>
+                <div class="spoke"></div>
+                <div class="spoke"></div>
+                <div class="spoke"></div>
+                <div class="spoke"></div>
+                <div class="spoke"></div>
+                <div class="wheel-center"></div>
+                <div class="gondola"></div>
+                <div class="gondola"></div>
+                <div class="gondola"></div>
+                <div class="gondola"></div>
+                <div class="gondola"></div>
+                <div class="gondola"></div>
+                <div class="gondola"></div>
+                <div class="gondola"></div>
+            </div>
+
+            <div class="input-card">
+                <div class="input-row">
+                    <div>
+                        <label>Destination</label>
+                        <input type="text" id="destination" placeholder="Where would you like to go?">
+                    </div>
+                    <div>
+                        <label>Start Date</label>
+                        <input type="date" id="startDate">
+                    </div>
+                    <div>
+                        <label>End Date</label>
+                        <input type="date" id="endDate">
+                    </div>
+                </div>
+                <button onclick="generatePlan()">Plan My Grand Tour</button>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            
+            <div class="grid">
+                <div class="card">
+                    <h3>Weather Forecast</h3>
+                    <div id="weatherCard" class="info-row"></div>
+                </div>
+                <div class="card">
+                    <h3>Route Information</h3>
+                    <div id="routeCard" class="info-row"></div>
+                </div>
+                <div class="card">
+                    <h3>Budget Estimate</h3>
+                    <div id="budgetCard" class="info-row"></div>
+                </div>
+                <div class="card">
+                    <h3>Events & Activities</h3>
+                    <div id="eventsCard" class="event-item"></div>
+                </div>
+            </div>
+            <div class="itinerary">
+                <h2>Day-by-Day Itinerary</h2>
+                <div id="itineraryCard"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create stars after carousel
+        function createStars() {
+            const starsContainer = document.getElementById('starsContainer');
+            const numberOfStars = 150;
+            
+            for (let i = 0; i < numberOfStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'star twinkle-' + (Math.floor(Math.random() * 3) + 1);
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Show stars after carousel completes one cycle
+        setTimeout(() => {
+            createStars();
+            document.getElementById('starsContainer').classList.add('show');
+        }, 5000);
+
+        // Carousel functionality
+        let currentSlide = 0;
+        const totalSlides = 3;
+
+        function moveSlide(direction) {
+            currentSlide += direction;
+            if (currentSlide < 0) currentSlide = totalSlides - 1;
+            if (currentSlide >= totalSlides) currentSlide = 0;
+            updateCarousel();
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateCarousel();
+        }
+
+        function updateCarousel() {
+            const track = document.getElementById('carouselTrack');
+            track.style.transform = `translateX(-${currentSlide * 100}%)`;
+            
+            document.querySelectorAll('.carousel-dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+        }
+
+        // Auto-slide every 5 seconds
+        setInterval(() => moveSlide(1), 5000);
+
+        // Date validation
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('startDate').min = today;
+        document.getElementById('endDate').min = today;
+
+        document.getElementById('startDate').addEventListener('change', function() {
+            document.getElementById('endDate').min = this.value;
+        });
+
+        // Generate plan
+        function generatePlan() {
+            const dest = document.getElementById('destination').value;
+            const start = document.getElementById('startDate').value;
+            if (!dest || !start) {
+                alert('Please fill all fields');
+                return;
+            }
+            document.getElementById('results').classList.add('show');
+            document.getElementById('weatherCard').innerHTML = 'Loading...';
+            document.getElementById('routeCard').innerHTML = 'Loading...';
+            document.getElementById('budgetCard').innerHTML = 'Loading...';
+            document.getElementById('eventsCard').innerHTML = 'Loading...';
+            document.getElementById('itineraryCard').innerHTML = 'Loading...';
+
+            // Weather
+            fetch('https://travelplanner01.onrender.com/weather', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ date: start, location: dest })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('weatherCard').innerHTML = data.weather || 'No data';
+            });
+
+            // Route
+            fetch('https://travelplanner01.onrender.com/route', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ date: start, location: dest })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('routeCard').innerHTML = data.route || 'No data';
+            });
+
+            // Budget
+            fetch('https://travelplanner01.onrender.com/budget', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ date: start, location: dest })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('budgetCard').innerHTML = data.budget || 'No data';
+            });
+
+            // Events
+            fetch('https://travelplanner01.onrender.com/events', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ date: start, location: dest })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('eventsCard').innerHTML = data.events || 'No data';
+            });
+
+            // Itinerary
+            fetch('https://travelplanner01.onrender.com/itinerary', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ date: start, location: dest })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('itineraryCard').innerHTML = data.itinerary || 'No data';
+            });
+        }
+    </script>
+</body>
+</html>
